@@ -317,11 +317,70 @@ $("psave").onclick=()=>{P[cur]=deep(S);S=deep(P[cur]);SV("hb_presets",P);toast("
 $("pnew").onclick=()=>{const n=prompt("프리셋 이름",S.name+" 복사");if(!n)return;S.name=n;P.push(deep(S));cur=P.length-1;SV("hb_presets",P);SV("hb_cur",cur);fill()};
 $("pdel").onclick=()=>{if(P.length<2||!confirm(P[cur].name+" 삭제?"))return;P.splice(cur,1);cur=0;S=deep(P[0]);SV("hb_presets",P);SV("hb_cur",0);stepIdx=0;fill()};
 $("addstep").onclick=()=>{S=HangLogic.appendStep(S,OPTS());stepIdx=S.steps.length-1;pickSide="L";toast("수행을 추가했어요. 세트 수는 이 순서를 반복합니다.");fill()};
-let AC;function beep(f=880,d=.15){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.4,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+let AC;
+const BEEP_URLS = {};
+const BEEP_KEYS = [[600,0.05],[1320,0.4],[660,0.3],[880,0.12],[1000,0.6],[600,0.03],[990,0.5]];
+function beepWavUrl(f,d){
+  const key = f + "_" + d;
+  if(BEEP_URLS[key]) return Promise.resolve(BEEP_URLS[key]);
+  const sr = 44100, dur = d + 0.05, n = Math.floor(sr * dur);
+  const buf = new OfflineAudioContext(1, n, sr);
+  const o = buf.createOscillator(), g = buf.createGain();
+  o.type = "square"; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, 0);
+  g.gain.exponentialRampToValueAtTime(0.9, 0.01);
+  g.gain.exponentialRampToValueAtTime(0.001, dur);
+  o.connect(g); g.connect(buf.destination); o.start(0); o.stop(dur);
+  return buf.startRendering().then(function(rendered){
+    const ch = rendered.getChannelData(0);
+    const bytes = new DataView(new ArrayBuffer(44 + ch.length * 2));
+    function str(off,s){ for(let i=0;i<s.length;i++) bytes.setUint8(off+i, s.charCodeAt(i)); }
+    str(0,"RIFF"); bytes.setUint32(4, 36 + ch.length*2, true); str(8,"WAVE");
+    str(12,"fmt "); bytes.setUint32(16,16,true); bytes.setUint16(20,1,true);
+    bytes.setUint16(22,1,true); bytes.setUint32(24,sr,true); bytes.setUint32(28,sr*2,true);
+    bytes.setUint16(32,2,true); bytes.setUint16(34,16,true); str(36,"data");
+    bytes.setUint32(40, ch.length*2, true);
+    for(let i=0;i<ch.length;i++){
+      const v = Math.max(-1, Math.min(1, ch[i]));
+      bytes.setInt16(44 + i*2, v < 0 ? v*0x8000 : v*0x7FFF, true);
+    }
+    const url = URL.createObjectURL(new Blob([bytes.buffer], {type:"audio/wav"}));
+    BEEP_URLS[key] = url;
+    return url;
+  });
+}
+function prepareBeeps(){
+  BEEP_KEYS.forEach(function(k){ beepWavUrl(k[0], k[1]).catch(function(){}); });
+}
+function beep(f,d){
+  f = f || 880; d = d || 0.15;
+  try{
+    if(navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback";
+  }catch(e){}
+  beepWavUrl(f,d).then(function(url){
+    try{
+      const a = new Audio(url);
+      a.playsInline = true; a.preload = "auto"; a.volume = 1;
+      a.currentTime = 0;
+      const p = a.play();
+      if(p && p.catch) p.catch(function(){});
+    }catch(e){}
+  }).catch(function(){
+    try{
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if(AC.state === "suspended") AC.resume();
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = "square"; o.frequency.value = f; o.connect(g); g.connect(AC.destination);
+      g.gain.setValueAtTime(0.9, AC.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + d);
+      o.start(); o.stop(AC.currentTime + d);
+    }catch(e2){}
+  });
+}
 const vib=p=>navigator.vibrate&&navigator.vibrate(p);let WL;async function wake(on){try{if(on&&navigator.wakeLock)WL=await navigator.wakeLock.request("screen");else if(WL){WL.release();WL=null}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&R&&!R.done)wake(true)});
 let R=null;
-$("start").onclick=()=>{beep(600,.05);const preset=deep(S);R=HangLogic.createRun(preset,performance.now(),OPTS());R.lastBeep=null;$("run").style.display="flex";wake(true);enter();tick()};
+$("start").onclick=()=>{prepareBeeps();beep(600,.05);const preset=deep(S);R=HangLogic.createRun(preset,performance.now(),OPTS());R.lastBeep=null;$("run").style.display="flex";wake(true);enter();tick()};
 function enter(){if(!R||R.done)return;const st=R.q[R.i];R.lastBeep=null;$("run").className=st.t;if(st.t==="hang"){beep(1320,.4);vib(300)}else{beep(660,.3);vib([100,80,100])}drawBoard($("rb"),st.board||R.s.board,HangLogic.holdsForPhase(st),false);paint()}
 function paint(){const st=R.q[R.i];$("ph").textContent=HangLogic.phaseLabel(st);$("dg").textContent=fmt(R.left);$("rg").style.strokeDashoffset=289.03*(1-Math.max(0,R.left)/(st.d||1));
 const g=GN(st.grip||R.s.grip)+(st.kg?` · +${st.kg}kg`:"");$("grip").textContent=g+" · "+((st.board||R.s.board)==="bar"?EN(st.ex):holdText(st));
@@ -361,5 +420,5 @@ const base=()=>location.href.split("#")[0];
 $("ashare").onclick=()=>share("행보드 타이머",base());
 $("pshare").onclick=()=>share("행보드 프리셋: "+S.name,base()+"#p="+b64e(JSON.stringify(deep(S))));
 function importHash(){const m=location.hash.match(/^#p=(.+)$/);if(!m)return;try{const p=JSON.parse(b64d(m[1]));const q=HangLogic.presetFromShare(p,DEF[0],OPTS());if(confirm(`공유된 프리셋 "${q.name}"을(를) 가져올까요?`)){P.push(q);cur=P.length-1;SV("hb_presets",P);SV("hb_cur",cur);S=deep(q);stepIdx=0;toast("프리셋을 가져왔어요")}}catch(e){toast("잘못된 공유 링크예요")}history.replaceState(null,"",base())}
-fill();rT();importHash();window.addEventListener("hashchange",()=>{importHash();fill()});
+prepareBeeps();fill();rT();importHash();window.addEventListener("hashchange",()=>{importHash();fill()});
 </script></body></html>
