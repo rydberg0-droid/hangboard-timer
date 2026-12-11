@@ -113,6 +113,16 @@ main{padding:calc(8px + var(--st)) 20px calc(150px + var(--sb));max-width:480px}
 .hold{z-index:1}
 .hold .bdg{position:absolute;left:50%;top:-8px;transform:translateX(-50%);background:var(--ac);color:#1a0d05;font-size:10px;font-weight:800;line-height:14px;padding:0 4px;border-radius:999px;pointer-events:none}
 
+.rest-card h2{margin:0 0 4px;font-size:19px}
+.rest-head p{margin:0 0 14px;font-size:13px}
+.rest-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rest-grid button{font:inherit;border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:16px;padding:14px 0 12px;font-size:13px;font-weight:600}
+.rest-grid button b{display:block;font-size:26px;font-weight:700;line-height:1.1}
+.rest-grid button:active{background:var(--ac);color:#000;border-color:var(--ac);transform:scale(.97)}
+.rest-foot{display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.rest-foot .mut{flex:1}
+#setCnt{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+#restMsg{margin-top:8px;font-size:13px;min-height:18px}
 </style></head><body>
 <nav><button data-t="hb" class="on"><i></i>트레이닝</button><button data-t="tm"><i style="border-radius:50%"></i>타이머</button><button data-t="swp"><i style="border-radius:50%;border-style:dashed"></i>스톱워치</button><button data-t="log"><i style="border-radius:4px"></i>기록</button></nav>
 <main>
@@ -166,7 +176,7 @@ main{padding:calc(8px + var(--st)) 20px calc(150px + var(--sb));max-width:480px}
 </div></details>
 <button class="btn go" id="start" type="button">시작</button>
 </section>
-<section id="tm"><h1>타이머</h1><div class="card"><div class="row"><input id="tn" placeholder="이름" style="flex:1"><input type="number" id="tmm" value="3" min="0">분<input type="number" id="tss" value="0" min="0">초<button class="btn" id="tadd">추가</button></div></div><div class="card"><h2>세트 휴식</h2><div class="row btns"><button class="btn" data-rest="1">1분</button><button class="btn" data-rest="2">2분</button><button class="btn" data-rest="3">3분</button><button class="btn" data-rest="5">5분</button></div><div class="row btns"><span class="mut" style="flex:1">오늘 세트</span><b id="setCnt">0세트</b><button class="btn sm" id="setRst">초기화</button></div><div class="mut" id="restMsg">세트 끝나면 휴식 시간을 눌러요</div></div><div id="tl"></div></section>
+<section id="tm"><h1>타이머</h1><div class="card"><div class="row"><input id="tn" placeholder="이름" style="flex:1"><input type="number" id="tmm" value="3" min="0">분<input type="number" id="tss" value="0" min="0">초<button class="btn" id="tadd">추가</button></div></div><div class="card rest-card"><div class="rest-head"><h2>세트 휴식</h2><p class="mut">세트 끝나면 휴식 시간을 눌러요</p></div><div class="rest-grid"><button type="button" data-rest="1"><b>1</b>분</button><button type="button" data-rest="2"><b>2</b>분</button><button type="button" data-rest="3"><b>3</b>분</button><button type="button" data-rest="5"><b>5</b>분</button></div><div class="rest-foot"><span class="mut">오늘 세트</span><b id="setCnt">0세트</b><button class="btn sm" id="setRst">초기화</button></div><div class="mut" id="restMsg"></div></div><div id="tl"></div></section>
 <section id="swp"><h1>스톱워치</h1><div class="card"><div id="sw">00:00.0</div><div class="row" style="justify-content:center"><button class="btn" id="sws">시작</button><button class="btn" id="swl">랩</button><button class="btn" id="swr">리셋</button></div><ol id="laps"></ol></div></section>
 <section id="log"><h1>기록</h1><div class="card"><div class="row btns"><span style="flex:1" class="mut">최근 운동</span><button class="btn sm" id="lclr">전체 삭제</button></div><ul id="ll"></ul></div></section>
 </main>
