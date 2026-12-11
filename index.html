@@ -350,7 +350,7 @@ function unlockBeeps(){
 }
 function beep(f,d){
   f=f||880; d=d||0.15;
-  try{ if(navigator.audioSession && navigator.audioSession.type!=="playback") navigator.audioSession.type="playback"; }catch(e){}
+  try{ if(navigator.audioSession && navigator.audioSession.type!=="ambient") navigator.audioSession.type="ambient"; }catch(e){}
   const key=f+"_"+d;
   if(!BEEP_DATA[key]) return;
   try{
