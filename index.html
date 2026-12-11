@@ -166,7 +166,7 @@ main{padding:calc(8px + var(--st)) 20px calc(150px + var(--sb));max-width:480px}
 </div></details>
 <button class="btn go" id="start" type="button">시작</button>
 </section>
-<section id="tm"><h1>타이머</h1><div class="card"><div class="row"><input id="tn" placeholder="이름" style="flex:1"><input type="number" id="tmm" value="3" min="0">분<input type="number" id="tss" value="0" min="0">초<button class="btn" id="tadd">추가</button></div></div><div id="tl"></div></section>
+<section id="tm"><h1>타이머</h1><div class="card"><div class="row"><input id="tn" placeholder="이름" style="flex:1"><input type="number" id="tmm" value="3" min="0">분<input type="number" id="tss" value="0" min="0">초<button class="btn" id="tadd">추가</button></div></div><div class="card"><h2>세트 휴식</h2><div class="row btns"><button class="btn" data-rest="1">1분</button><button class="btn" data-rest="2">2분</button><button class="btn" data-rest="3">3분</button><button class="btn" data-rest="5">5분</button></div><div class="row btns"><span class="mut" style="flex:1">오늘 세트</span><b id="setCnt">0세트</b><button class="btn sm" id="setRst">초기화</button></div><div class="mut" id="restMsg">세트 끝나면 휴식 시간을 눌러요</div></div><div id="tl"></div></section>
 <section id="swp"><h1>스톱워치</h1><div class="card"><div id="sw">00:00.0</div><div class="row" style="justify-content:center"><button class="btn" id="sws">시작</button><button class="btn" id="swl">랩</button><button class="btn" id="swr">리셋</button></div><ol id="laps"></ol></div></section>
 <section id="log"><h1>기록</h1><div class="card"><div class="row btns"><span style="flex:1" class="mut">최근 운동</span><button class="btn sm" id="lclr">전체 삭제</button></div><ul id="ll"></ul></div></section>
 </main>
@@ -380,6 +380,21 @@ function rT(){SV("hb_timers",T);$("tl").innerHTML=T.map((t,i)=>`<div class="tm${
 $("tl").querySelectorAll("button").forEach(b=>b.onclick=()=>{const t=T[b.dataset.i];beep(600,.03);if(b.dataset.a==="go"){if(t.run){t.run=false}else{if(t.left<=0)t.left=t.d;t.fin=false;t.run=true;t.end=Date.now()+t.left*1000}}else if(b.dataset.a==="rs"){t.run=false;t.fin=false;t.left=t.d}else T.splice(b.dataset.i,1);rT()})}
 const fmt2=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":":"")+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0")};
 setInterval(()=>{let ch=false;T.forEach(t=>{if(t.run){t.left=(t.end-Date.now())/1000;if(t.left<=0){t.left=0;t.run=false;t.fin=true;beep(990,.5);setTimeout(()=>beep(990,.5),600);vib([300,100,300])}ch=true}});if(ch&&$("tm").classList.contains("on"))rT();else if(ch)SV("hb_timers",T)},250);
+let SETS=LS("hb_sets_today",{date:new Date().toDateString(),n:0});
+if(SETS.date!==new Date().toDateString()){SETS={date:new Date().toDateString(),n:0};SV("hb_sets_today",SETS);}
+function renderSets(){$("setCnt").textContent=SETS.n+"세트";}
+renderSets();
+document.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>{
+  try{unlockBeeps();}catch(e){}
+  beep(600,.03);
+  const m=+b.dataset.rest,d=m*60;
+  T.forEach(t=>{if(t.rest)t.run=false});
+  T.push({n:"세트 휴식 "+m+"분",d,left:d,run:true,rest:true,end:Date.now()+d*1000});
+  SETS.n++;SV("hb_sets_today",SETS);renderSets();
+  $("restMsg").textContent=m+"분 휴식 시작 · "+SETS.n+"세트째";
+  rT();
+});
+$("setRst").onclick=()=>{SETS={date:new Date().toDateString(),n:0};SV("hb_sets_today",SETS);renderSets();$("restMsg").textContent="세트 횟수를 초기화했어요";};
 let SW={run:false,acc:0,st:0,laps:[]};const swNow=()=>SW.acc+(SW.run?Date.now()-SW.st:0);
 const fms=ms=>{const t=Math.floor(ms/100);return String(Math.floor(t/600)).padStart(2,"0")+":"+String(Math.floor(t/10)%60).padStart(2,"0")+"."+t%10};
 $("sws").onclick=()=>{if(SW.run){SW.acc=swNow();SW.run=false;$("sws").textContent="시작"}else{SW.st=Date.now();SW.run=true;$("sws").textContent="정지"}};
