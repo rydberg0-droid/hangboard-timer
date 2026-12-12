@@ -260,7 +260,7 @@ nav button.on i{border-color:#b7c4b2}
 <section id="swp"><h1>스톱워치</h1><div class="card"><div id="sw">00:00.0</div><div class="row" style="justify-content:center"><button class="btn" id="sws">시작</button><button class="btn" id="swl">랩</button><button class="btn" id="swr">리셋</button></div><ol id="laps"></ol></div></section>
 <section id="log"><h1>기록</h1><div class="card"><div class="row btns"><span style="flex:1" class="mut">최근 운동</span><button class="btn sm" id="lclr">전체 삭제</button></div><ul id="ll"></ul></div></section>
 </main>
-<div style="text-align:center;color:#55555c;font-size:11px;padding:8px 0 84px">v2026.12.12g</div><div id="toast"></div><div id="run"><div id="ph"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="rg" cx="50" cy="50" r="46" stroke-dasharray="289.03" stroke-dashoffset="0"/></svg><div id="dg"></div></div><div id="grip"></div><div id="info"></div><div id="next"></div><div id="tot"></div>
+<div style="text-align:center;color:#55555c;font-size:11px;padding:8px 0 84px">v2026.12.12h</div><div id="toast"></div><div id="run"><div id="ph"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="rg" cx="50" cy="50" r="46" stroke-dasharray="289.03" stroke-dashoffset="0"/></svg><div id="dg"></div></div><div id="grip"></div><div id="info"></div><div id="next"></div><div id="tot"></div>
 <div class="board" id="rb"></div>
 <div class="ctl"><button id="rp" type="button">일시정지</button><div class="subctl"><button id="rs" type="button">건너뛰기</button><button id="rr" type="button">다시</button><button id="rx" type="button">종료</button></div><div class="subctl minor"><button id="rm5" type="button">−5초</button><button id="ra5" type="button">+5초</button><button id="rboard" type="button" aria-expanded="true">보드 닫기</button></div></div>
 </div>
@@ -345,9 +345,18 @@ function closeBoard(refill){$("bd").classList.remove("open");$("bdback").hidden=
 function openBoard(){if($("bd").hidden||$("bd").classList.contains("open"))return;$("bd").classList.add("open");$("bdback").hidden=false;$("bdclose").hidden=false;fill()}
 function assignHold(i){
   const v=view();
-  const side=v.hand==="right"?"R":v.hand==="left"?"L":pickSide;
-  HangLogic.assignHoldIndex(v,i,side);
-  if((v.hand==="both"||v.hand==="alt")&&pickSide==="L")pickSide="R";
+  if(v.hand==="both"||v.hand==="alt"){
+    const hx=(HOLDS[v.board]&&HOLDS[v.board][i])?HOLDS[v.board][i][1]:50;
+    if(hx===50){ HangLogic.assignHoldIndex(v,i,"L"); HangLogic.assignHoldIndex(v,i,"R"); pickSide="L"; }
+    else{
+      const side=hx<50?"L":"R";
+      HangLogic.assignHoldIndex(v,i,side);
+      pickSide=side==="L"?"R":"L";
+    }
+  }else{
+    const side=v.hand==="right"?"R":"L";
+    HangLogic.assignHoldIndex(v,i,side);
+  }
   if(HangLogic.isSequence(S))HangLogic.mirrorFirst(S);
   fill();
 }
@@ -381,7 +390,7 @@ function fill(){
   $("gapbox").hidden=!seq||last;$("gaphintlast").hidden=!seq||!last;
   $("holdside").hidden=v.board==="bar"||!(v.hand==="both"||v.hand==="alt");
   $("holdside").querySelectorAll("button").forEach(b=>{b.classList.toggle("on",b.dataset.side===pickSide);const hn=(HOLDS[v.board]&&HOLDS[v.board][b.dataset.side==="L"?v.holdL:v.holdR])?HOLDS[v.board][b.dataset.side==="L"?v.holdL:v.holdR][0]:"-";b.textContent=(b.dataset.side==="L"?"왼손 · ":"오른손 · ")+hn});
-  $("handhint").textContent=v.board==="bar"?"철봉 운동을 고르세요":v.hand==="left"?"왼손으로 잡을 홀드를 보드에서 탭하세요":v.hand==="right"?"오른손으로 잡을 홀드를 보드에서 탭하세요":v.hand==="alt"?(pickSide==="L"?"교대 1/2 · 먼저 왼손 홀드를 탭하세요":"교대 2/2 · 이제 오른손 홀드를 탭하세요"):(pickSide==="L"?"양손 1/2 · 먼저 왼손 홀드를 탭하세요":"양손 2/2 · 이제 오른손 홀드를 탭하세요");
+  $("handhint").textContent=v.board==="bar"?"철봉 운동을 고르세요":v.hand==="left"?"왼손으로 잡을 홀드를 보드에서 탭하세요":v.hand==="right"?"오른손으로 잡을 홀드를 보드에서 탭하세요":v.hand==="alt"?"왼쪽 홀드는 왼손, 오른쪽 홀드는 오른손으로 배치돼요. 순서 상관없이 탭하세요":"왼쪽 홀드는 왼손, 오른쪽 홀드는 오른손으로 배치돼요. 순서 상관없이 탭하세요";
   const setLabel=S.rest>=60&&S.rest%60===0?(S.rest/60)+"분":S.rest+"초";
   $("moresum").textContent=`더보기 · 세트 사이 휴식 ${setLabel}`;
   renderSeq();
