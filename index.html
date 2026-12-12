@@ -343,8 +343,9 @@ function unlockBeeps(){
   try{ Object.keys(BEEP_DATA).forEach(function(k){
     if(k==="600_0.05") return;
     const el=getBeepEl(k); el.volume=0;
+    const gen=el._beepGen||0;
     const p=el.play();
-    if(p && p.then) p.then(function(){ el.pause(); el.currentTime=0; el.volume=1; }).catch(function(){ el.volume=1; });
+    if(p && p.then) p.then(function(){ if((el._beepGen||0)!==gen) return; el.pause(); el.currentTime=0; el.volume=1; }).catch(function(){ if((el._beepGen||0)===gen) el.volume=1; });
     else el.volume=1;
   }); }catch(e){}
 }
@@ -354,7 +355,7 @@ function beep(f,d){
   const key=f+"_"+d;
   if(!BEEP_DATA[key]) return;
   try{
-    const el=getBeepEl(key); el.volume=1; el.currentTime=0;
+    const el=getBeepEl(key); el._beepGen=(el._beepGen||0)+1; el.volume=1; el.currentTime=0;
     const p=el.play();
     if(p && p.catch) p.catch(function(){ try{ const a=new Audio(BEEP_DATA[key]); a.playsInline=true; a.volume=1; a.play(); }catch(e2){} });
   }catch(e){
@@ -365,11 +366,14 @@ const vib=p=>navigator.vibrate&&navigator.vibrate(p);let WL;async function wake(
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&R&&!R.done)wake(true)});
 let R=null;
 $("start").onclick=()=>{prepareBeeps();unlockBeeps();beep(600,.05);const preset=deep(S);R=HangLogic.createRun(preset,performance.now(),OPTS());R.lastBeep=null;$("run").style.display="flex";wake(true);enter();tick()};
-function enter(){if(!R||R.done)return;const st=R.q[R.i];R.lastBeep=null;$("run").className=st.t;if(st.t==="hang"){beep(1320,.4);vib(300)}else{beep(660,.3);vib([100,80,100])}drawBoard($("rb"),st.board||R.s.board,HangLogic.holdsForPhase(st),false);paint()}
-function paint(){const st=R.q[R.i];$("ph").textContent=HangLogic.phaseLabel(st);$("dg").textContent=fmt(R.left);$("rg").style.strokeDashoffset=289.03*(1-Math.max(0,R.left)/(st.d||1));
-const g=GN(st.grip||R.s.grip)+(st.kg?` · +${st.kg}kg`:"");$("grip").textContent=g+" · "+((st.board||R.s.board)==="bar"?EN(st.ex):holdText(st));
-let info=`세트 ${st.set}/${R.s.sets} · 렙 ${st.rep}/${st.reps||R.s.reps}`;if(st.sequence&&st.t!=="setrest"&&st.t!=="prep")info+=` · 수행 ${st.step+1}/${R.s.steps.length}`;$("info").textContent=info;$("next").textContent=HangLogic.nextLabel(R.q,R.i);
-let rem=Math.max(0,R.left);for(let j=R.i+1;j<R.q.length;j++)rem+=R.q[j].d;$("tot").textContent="남은 시간 "+fmt(rem)}
+function enter(){if(!R||R.done)return;_paintCache={};const st=R.q[R.i];R.lastBeep=null;$("run").className=st.t;if(st.t==="hang"){beep(1320,.4);vib(300)}else{beep(660,.3);vib([100,80,100])}drawBoard($("rb"),st.board||R.s.board,HangLogic.holdsForPhase(st),false);paint()}
+let _paintCache={};
+function _setText(id,v){if(_paintCache[id]!==v){_paintCache[id]=v;$(id).textContent=v}}
+function paint(){const st=R.q[R.i];_setText("ph",HangLogic.phaseLabel(st));_setText("dg",fmt(R.left));
+const _off=Math.round(289.03*(1-Math.max(0,R.left)/(st.d||1))*2)/2;if(_paintCache._off!==_off){_paintCache._off=_off;$("rg").style.strokeDashoffset=_off}
+const g=GN(st.grip||R.s.grip)+(st.kg?` · +${st.kg}kg`:"");_setText("grip",g+" · "+((st.board||R.s.board)==="bar"?EN(st.ex):holdText(st)));
+let info=`세트 ${st.set}/${R.s.sets} · 렙 ${st.rep}/${st.reps||R.s.reps}`;if(st.sequence&&st.t!=="setrest"&&st.t!=="prep")info+=` · 수행 ${st.step+1}/${R.s.steps.length}`;_setText("info",info);_setText("next",HangLogic.nextLabel(R.q,R.i));
+let rem=Math.max(0,R.left);for(let j=R.i+1;j<R.q.length;j++)rem+=R.q[j].d;_setText("tot","남은 시간 "+fmt(rem))}
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return s>=60?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):String(s)};
 function tick(){if(!R||R.done)return;if(!R.paused){const before=R.i;HangLogic.tickRun(R,performance.now());if(R.done){finish(true);return}if(R.i!==before)enter();else{const c=Math.ceil(R.left);if(c<=3&&c>=1&&R.lastBeep!==c){R.lastBeep=c;beep(880,.12);vib(60)}paint()}}requestAnimationFrame(tick)}
 function finish(ok){if(!R||R.finished)return;R.finished=true;R.done=true;$("run").className="done";$("ph").textContent=ok?"완료":"중단됨";$("dg").textContent="✓";$("rg").style.strokeDashoffset=0;$("next").textContent="";beep(1000,.6);vib([200,100,200]);wake(false);
@@ -387,9 +391,9 @@ $("lclr").onclick=()=>{if(confirm("기록 전체 삭제?")){SV("hb_log",[]);rend
 let T=LS("hb_timers",[]);T.forEach(t=>{if(t.run){t.left=Math.max(0,(t.end-Date.now())/1000)}});
 $("tadd").onclick=()=>{const d=(+$("tmm").value)*60+(+$("tss").value);if(d<=0)return;T.push({n:$("tn").value||"타이머 "+(T.length+1),d,left:d,run:false});$("tn").value="";rT()};
 function rT(){SV("hb_timers",T);$("tl").innerHTML=T.map((t,i)=>`<div class="tm${t.fin?" fin":""}"><div style="flex:1"><div class=mut>${esc(t.n)}</div><div class="t">${fmt2(t.left)}</div></div><button class="btn" data-a="go" data-i="${i}">${t.run?"Ⅱ":"▶"}</button><button class="btn" data-a="rs" data-i="${i}">↺</button><button class="btn" data-a="del" data-i="${i}">✕</button></div>`).join("");
-$("tl").querySelectorAll("button").forEach(b=>b.onclick=()=>{const t=T[b.dataset.i];beep(600,.03);if(b.dataset.a==="go"){if(t.run){t.run=false}else{if(t.left<=0)t.left=t.d;t.fin=false;t.run=true;t.end=Date.now()+t.left*1000}}else if(b.dataset.a==="rs"){t.run=false;t.fin=false;t.left=t.d}else T.splice(b.dataset.i,1);rT()})}
+$("tl").querySelectorAll("button").forEach(b=>b.onclick=()=>{const t=T[b.dataset.i];prepareBeeps();unlockBeeps();beep(600,.03);if(b.dataset.a==="go"){if(t.run){t.run=false}else{if(t.left<=0)t.left=t.d;t.fin=false;t.run=true;t.end=Date.now()+t.left*1000}}else if(b.dataset.a==="rs"){t.run=false;t.fin=false;t.left=t.d}else T.splice(b.dataset.i,1);rT()})}
 const fmt2=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":":"")+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0")};
-setInterval(()=>{let ch=false;T.forEach(t=>{if(t.run){t.left=(t.end-Date.now())/1000;if(t.left<=0){t.left=0;t.run=false;t.fin=true;beep(990,.5);setTimeout(()=>beep(990,.5),600);vib([300,100,300])}ch=true}});if(ch&&$("tm").classList.contains("on"))rT();else if(ch)SV("hb_timers",T)},250);
+let _lastTimerSec="";setInterval(()=>{let ch=false;T.forEach(t=>{if(t.run){t.left=(t.end-Date.now())/1000;if(t.left<=0){t.left=0;t.run=false;t.fin=true;beep(990,.5);setTimeout(()=>beep(990,.5),600);vib([300,100,300])}ch=true}});if(ch){const sec=T.map(t=>Math.ceil(t.left)+(t.fin?"f":"")).join(",");if(sec!==_lastTimerSec){_lastTimerSec=sec;if($("tm").classList.contains("on"))rT();else SV("hb_timers",T)}}},250);
 let SETS=LS("hb_sets_today",{date:new Date().toDateString(),n:0});
 if(SETS.date!==new Date().toDateString()){SETS={date:new Date().toDateString(),n:0};SV("hb_sets_today",SETS);}
 function renderSets(){$("setCnt").textContent=SETS.n+"세트";}
@@ -410,7 +414,7 @@ const fms=ms=>{const t=Math.floor(ms/100);return String(Math.floor(t/600)).padSt
 $("sws").onclick=()=>{if(SW.run){SW.acc=swNow();SW.run=false;$("sws").textContent="시작"}else{SW.st=Date.now();SW.run=true;$("sws").textContent="정지"}};
 $("swl").onclick=()=>{if(SW.run){SW.laps.unshift(swNow());$("laps").innerHTML=SW.laps.map((l,i)=>`<li>랩 ${SW.laps.length-i}: ${fms(l)}</li>`).join("")}};
 $("swr").onclick=()=>{SW={run:false,acc:0,st:0,laps:[]};$("laps").innerHTML="";$("sws").textContent="시작"};
-setInterval(()=>$("sw").textContent=fms(swNow()),50);
+setInterval(()=>{if(SW.run||$("swp").classList.contains("on"))$("sw").textContent=fms(swNow())},50);
 function toast(m){const e=$("toast");e.textContent=m;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2200)}
 async function copy(s){try{await navigator.clipboard.writeText(s);return true}catch(e){const a=document.createElement("textarea");a.value=s;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}a.remove();if(!ok)prompt("링크 복사",s);return ok}}
 async function share(title,url){if(navigator.share){try{await navigator.share({title,url});return}catch(e){if(e.name==="AbortError")return}}if(await copy(url))toast("링크가 복사됐어요")}
