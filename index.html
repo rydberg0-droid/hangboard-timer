@@ -123,6 +123,54 @@ main{padding:calc(8px + var(--st)) 20px calc(150px + var(--sb));max-width:480px}
 .rest-foot .mut{flex:1}
 #setCnt{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
 #restMsg{margin-top:8px;font-size:13px;min-height:18px}
+
+/* Meta-inspired redesign */
+:root{--bg:#070812;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.10);--tx:#f7f7ff;--mut:#a7a7bd;--ac:#8b7cff;--grad:linear-gradient(120deg,#4f7cff 0%,#8b5cf6 45%,#ec4899 100%)}
+body{background:radial-gradient(720px 420px at 85% -80px,rgba(139,92,246,.34),transparent 62%),radial-gradient(620px 380px at -10% 18%,rgba(79,124,255,.24),transparent 60%),radial-gradient(520px 360px at 105% 72%,rgba(236,72,153,.16),transparent 62%),#070812;min-height:100dvh}
+main{max-width:520px;padding-left:20px;padding-right:20px}
+h1{font-size:34px;font-weight:760;letter-spacing:-.045em}
+#hb h1{font-size:36px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{display:block;margin:0 0 2px;font-size:13px;font-weight:700;letter-spacing:.02em;color:#b9b3ff}
+.card,.pane,details.more{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:18px;margin-bottom:14px;box-shadow:0 18px 44px rgba(0,0,0,.28)}
+.pane h2{display:block;margin:0 0 14px;font-size:17px;font-weight:740;letter-spacing:-.03em}
+details.more{padding:2px 18px}
+nav{left:14px;right:14px;bottom:calc(10px + var(--sb));border:1px solid var(--line);border-radius:28px;background:rgba(16,16,30,.88);padding:7px;box-shadow:0 18px 44px rgba(0,0,0,.42)}
+nav button{border-radius:21px;padding:7px 0 6px;color:#9d9db4}
+nav button.on{color:#fff;background:rgba(255,255,255,.10)}
+nav button.on i{border-color:#c4b5fd}
+#start{bottom:calc(86px + var(--sb));min-height:58px;border-radius:999px;background:var(--grad);color:#fff;font-size:18px;font-weight:800;box-shadow:0 16px 38px rgba(139,92,246,.42)}
+.go{background:var(--grad);color:#fff}
+.seg,.hands{background:rgba(255,255,255,.07);border-radius:999px;padding:4px}
+#hb .seg{gap:4px}
+#hb .seg button{border-radius:999px;background:transparent;color:var(--mut);min-height:42px}
+#hb .seg button.on,#handseg button.on{background:#fff;color:#111126}
+#hb #eqseg{background:rgba(255,255,255,.07);border-radius:999px;padding:4px;gap:4px;margin-bottom:14px}
+#hb #eqseg button{flex:1;border:0;border-radius:999px;padding:8px 4px;color:var(--mut)}
+#hb #eqseg button.on{background:#fff;color:#111126;border-bottom-color:transparent}
+.chips button,#hb .chips button{border-radius:999px;background:rgba(255,255,255,.06);color:#c9c9da;border-color:transparent}
+.chips button.on,#hb .chips button.on{background:var(--grad);color:#fff;border-color:transparent}
+#hb .stp button,.stp button{border-radius:50%;background:rgba(255,255,255,.09);border-color:transparent;color:#fff}
+#hb .metric .ml b{font-size:30px;font-weight:720}
+input,select,textarea{background:rgba(255,255,255,.08);border-color:transparent;border-radius:16px}
+.btn{border-radius:999px;background:rgba(255,255,255,.09);border-color:transparent}
+#addstep{border-radius:999px;border:1px dashed rgba(196,181,253,.65);color:#d8d0ff;background:rgba(139,92,246,.10)}
+.seq .it{background:rgba(255,255,255,.06);border-radius:20px}
+.seq .it.on{outline:1px solid #a78bfa}
+.hold.sel{border-color:#c4b5fd;background:rgba(139,92,246,.38);box-shadow:0 0 0 4px rgba(139,92,246,.22)}
+.hold .bdg{background:var(--grad);color:#fff}
+.rest-grid button{border-radius:22px;background:rgba(255,255,255,.07);border-color:transparent;padding:18px 0 14px}
+.rest-grid button:active{background:var(--grad);color:#fff}
+.tm{border-radius:26px;background:var(--card)}
+.tm.fin{border-color:#a78bfa;box-shadow:0 0 0 1px #a78bfa,0 14px 36px rgba(139,92,246,.34)}
+#run{background:radial-gradient(640px 420px at 50% -60px,rgba(139,92,246,.36),transparent 62%),radial-gradient(520px 360px at 100% 78%,rgba(236,72,153,.18),transparent 62%),#070812}
+#run.prep{--pc:#fbbf24}#run.hang{--pc:#fb7185}#run.rest{--pc:#34d399}#run.setrest{--pc:#60a5fa}
+#ph{font-size:16px;font-weight:800;letter-spacing:.01em}
+.ring .fg{stroke-width:6}
+#dg{font-weight:720;letter-spacing:-.06em}
+#run .ctl #rp{border-radius:999px;background:var(--grad);color:#fff;font-weight:800;box-shadow:0 14px 34px rgba(139,92,246,.38)}
+#run .ctl button{border-radius:999px;background:rgba(255,255,255,.07);color:#e7e7f5}
+#sw{font-weight:720}
+#toast{background:#fff;color:#111126;box-shadow:0 14px 34px rgba(0,0,0,.35)}
 </style></head><body>
 <nav><button data-t="hb" class="on"><i></i>트레이닝</button><button data-t="tm"><i style="border-radius:50%"></i>타이머</button><button data-t="swp"><i style="border-radius:50%;border-style:dashed"></i>스톱워치</button><button data-t="log"><i style="border-radius:4px"></i>기록</button></nav>
 <main>
@@ -180,7 +228,7 @@ main{padding:calc(8px + var(--st)) 20px calc(150px + var(--sb));max-width:480px}
 <section id="swp"><h1>스톱워치</h1><div class="card"><div id="sw">00:00.0</div><div class="row" style="justify-content:center"><button class="btn" id="sws">시작</button><button class="btn" id="swl">랩</button><button class="btn" id="swr">리셋</button></div><ol id="laps"></ol></div></section>
 <section id="log"><h1>기록</h1><div class="card"><div class="row btns"><span style="flex:1" class="mut">최근 운동</span><button class="btn sm" id="lclr">전체 삭제</button></div><ul id="ll"></ul></div></section>
 </main>
-<div style="text-align:center;color:#55555c;font-size:11px;padding:8px 0 84px">v2026.12.12d</div><div id="toast"></div><div id="run"><div id="ph"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="rg" cx="50" cy="50" r="46" stroke-dasharray="289.03" stroke-dashoffset="0"/></svg><div id="dg"></div></div><div id="grip"></div><div id="info"></div><div id="next"></div><div id="tot"></div>
+<div style="text-align:center;color:#55555c;font-size:11px;padding:8px 0 84px">v2026.12.12e</div><div id="toast"></div><div id="run"><div id="ph"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="rg" cx="50" cy="50" r="46" stroke-dasharray="289.03" stroke-dashoffset="0"/></svg><div id="dg"></div></div><div id="grip"></div><div id="info"></div><div id="next"></div><div id="tot"></div>
 <div class="board" id="rb"></div>
 <div class="ctl"><button id="rp" type="button">일시정지</button><div class="subctl"><button id="rs" type="button">건너뛰기</button><button id="rr" type="button">다시</button><button id="rx" type="button">종료</button></div><div class="subctl minor"><button id="rm5" type="button">−5초</button><button id="ra5" type="button">+5초</button><button id="rboard" type="button" aria-expanded="true">보드 닫기</button></div></div>
 </div>
