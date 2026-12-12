@@ -1,0 +1,30 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비프 테스트</title><style>body{font-family:-apple-system,sans-serif;background:#09090b;color:#fff;margin:20px}button{display:block;width:100%;padding:22px;margin:12px 0;font-size:19px;border-radius:16px;border:0;background:#1c1c20;color:#fff}button:active{background:#ff7a33}#num{font-size:120px;text-align:center;height:150px;line-height:150px}p{color:#aaa;line-height:1.5}</style></head>
+<body><h2>비프 방식 테스트</h2><p>무음 해제, 이어폰 빼고 해주세요. 버튼을 누르면 3·2·1 숫자가 바뀌면서 띠-띠-띠 소리가 나요. 소리가 들리는지, 숫자와 맞는지 봐주세요.</p>
+<div id="num">-</div>
+<button onclick="run('A')">A. 지금 방식 (오디오 파일)</button>
+<button onclick="run('B')">B. 웹오디오 (ambient)</button>
+<button onclick="run('C')">C. 웹오디오 (playback)</button>
+<button onclick="run('D')">D. 웹오디오 → 오디오 요소</button>
+<script>
+let ctx=null,streamEl=null,beepEl=null;
+function wavURI(f,d){const sr=22050,n=Math.floor(sr*(d+0.05)),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};ws(0,'RIFF');v.setUint32(4,36+n*2,true);ws(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,n*2,true);for(let i=0;i<n;i++){const t=i/sr;let g=0.7;if(t<0.01)g=0.7*t/0.01;else if(t>d+0.02)g=0.7*Math.max(0,(d+0.05-t)/0.03);v.setInt16(44+i*2,Math.sin(2*Math.PI*f*t)*g*32767,true)}let bin='';const bytes=new Uint8Array(buf);for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return 'data:audio/wav;base64,'+btoa(bin)}
+const uri=wavURI(880,0.12);
+function ensureCtx(type){try{if(navigator.audioSession)navigator.audioSession.type=type}catch(e){}if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx}
+function oscBeep(dest,when){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(0.7,when+0.01);g.gain.setValueAtTime(0.7,when+0.12);g.gain.linearRampToValueAtTime(0,when+0.17);o.connect(g);g.connect(dest);o.start(when);o.stop(when+0.2)}
+async function run(m){
+  const num=document.getElementById('num');num.textContent='준비';
+  if(m==='A'){try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}if(!beepEl){beepEl=document.createElement('audio');beepEl.playsInline=true;beepEl.src=uri;document.body.appendChild(beepEl)}beepEl.volume=0;try{await beepEl.play();beepEl.pause();beepEl.currentTime=0;beepEl.volume=1}catch(e){}}
+  if(m==='B'||m==='C')ensureCtx(m==='B'?'ambient':'playback');
+  if(m==='D'){ensureCtx('ambient');if(!streamEl){const dest=ctx.createMediaStreamDestination();ctx._streamDest=dest;streamEl=document.createElement('audio');streamEl.playsInline=true;streamEl.srcObject=dest.stream;document.body.appendChild(streamEl)}try{await streamEl.play()}catch(e){alert('D 재생 실패: '+e)}}
+  await new Promise(r=>setTimeout(r,600));
+  const t0=performance.now()+300;
+  [3,2,1].forEach((k,i)=>{
+    const at=t0+i*1000;
+    if((m==='B'||m==='C')&&ctx)oscBeep(ctx.destination,ctx.currentTime+(at-performance.now())/1000);
+    if(m==='D'&&ctx)oscBeep(ctx._streamDest,ctx.currentTime+(at-performance.now())/1000);
+    setTimeout(()=>{num.textContent=k;if(m==='A'&&beepEl){beepEl.currentTime=0;beepEl.play()}},at-performance.now());
+  });
+  setTimeout(()=>{num.textContent='끝'},t0+3000-performance.now());
+}
+</script></body></html>
