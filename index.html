@@ -180,7 +180,7 @@ main{padding:calc(8px + var(--st)) 20px calc(150px + var(--sb));max-width:480px}
 <section id="swp"><h1>스톱워치</h1><div class="card"><div id="sw">00:00.0</div><div class="row" style="justify-content:center"><button class="btn" id="sws">시작</button><button class="btn" id="swl">랩</button><button class="btn" id="swr">리셋</button></div><ol id="laps"></ol></div></section>
 <section id="log"><h1>기록</h1><div class="card"><div class="row btns"><span style="flex:1" class="mut">최근 운동</span><button class="btn sm" id="lclr">전체 삭제</button></div><ul id="ll"></ul></div></section>
 </main>
-<div style="text-align:center;color:#55555c;font-size:11px;padding:8px 0 84px">v2026.12.12b</div><div id="toast"></div><div id="run"><div id="ph"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="rg" cx="50" cy="50" r="46" stroke-dasharray="289.03" stroke-dashoffset="0"/></svg><div id="dg"></div></div><div id="grip"></div><div id="info"></div><div id="next"></div><div id="tot"></div>
+<div style="text-align:center;color:#55555c;font-size:11px;padding:8px 0 84px">v2026.12.12c</div><div id="toast"></div><div id="run"><div id="ph"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="rg" cx="50" cy="50" r="46" stroke-dasharray="289.03" stroke-dashoffset="0"/></svg><div id="dg"></div></div><div id="grip"></div><div id="info"></div><div id="next"></div><div id="tot"></div>
 <div class="board" id="rb"></div>
 <div class="ctl"><button id="rp" type="button">일시정지</button><div class="subctl"><button id="rs" type="button">건너뛰기</button><button id="rr" type="button">다시</button><button id="rx" type="button">종료</button></div><div class="subctl minor"><button id="rm5" type="button">−5초</button><button id="ra5" type="button">+5초</button><button id="rboard" type="button" aria-expanded="true">보드 닫기</button></div></div>
 </div>
@@ -371,7 +371,7 @@ const vib=p=>navigator.vibrate&&navigator.vibrate(p);let WL;async function wake(
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&R&&!R.done)wake(true)});
 let R=null;
 $("start").onclick=()=>{if(!_beepsUnlocked){_beepsUnlocked=true;unlockBeeps(["880_0.12","1320_0.4","660_0.3","1000_0.6"])}beep(600,.05);const preset=deep(S);R=HangLogic.createRun(preset,performance.now(),OPTS());R.lastBeep=null;$("run").style.display="flex";wake(true);enter();tick()};
-function enter(){if(!R||R.done)return;_paintCache={};const st=R.q[R.i];R.lastBeep=null;$("run").className=st.t;if(st.t==="hang"){beep(1320,.4);vib(300)}else{beep(660,.3);vib([100,80,100])}drawBoard($("rb"),st.board||R.s.board,HangLogic.holdsForPhase(st),false);paint()}
+function enter(){if(!R||R.done)return;_paintCache={};const st=R.q[R.i];R.lastBeep=null;$("run").className=st.t;if(R.preBeep){R.preBeep=false;vib(st.t==="hang"?300:[100,80,100])}else if(st.t==="hang"){beep(1320,.4);vib(300)}else{beep(660,.3);vib([100,80,100])}drawBoard($("rb"),st.board||R.s.board,HangLogic.holdsForPhase(st),false);paint()}
 let _paintCache={};
 function _setText(id,v){if(_paintCache[id]!==v){_paintCache[id]=v;$(id).textContent=v}}
 function paint(){const st=R.q[R.i];_setText("ph",HangLogic.phaseLabel(st));_setText("dg",fmt(R.left));
@@ -380,8 +380,12 @@ const g=GN(st.grip||R.s.grip)+(st.kg?` · +${st.kg}kg`:"");_setText("grip",g+" �
 let info=`세트 ${st.set}/${R.s.sets} · 렙 ${st.rep}/${st.reps||R.s.reps}`;if(st.sequence&&st.t!=="setrest"&&st.t!=="prep")info+=` · 수행 ${st.step+1}/${R.s.steps.length}`;_setText("info",info);_setText("next",HangLogic.nextLabel(R.q,R.i));
 let rem=Math.max(0,R.left);for(let j=R.i+1;j<R.q.length;j++)rem+=R.q[j].d;_setText("tot","남은 시간 "+fmt(rem))}
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return s>=60?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):String(s)};
-function tick(){if(!R||R.done)return;if(!R.paused){const before=R.i;HangLogic.tickRun(R,performance.now());if(R.done){finish(true);return}if(R.i!==before)enter();else{const c=Math.ceil(R.left);if(c<=3&&c>=1&&R.lastBeep!==c){R.lastBeep=c;beep(880,.12);vib(60)}paint()}}requestAnimationFrame(tick)}
-function finish(ok){if(!R||R.finished)return;R.finished=true;R.done=true;$("run").className="done";$("ph").textContent=ok?"완료":"중단됨";$("dg").textContent="✓";$("rg").style.strokeDashoffset=0;$("next").textContent="";beep(1000,.6);vib([200,100,200]);wake(false);
+const BEEP_LEAD=0.25;
+function tick(){if(!R||R.done)return;if(!R.paused){const before=R.i;HangLogic.tickRun(R,performance.now());if(R.done){finish(true);return}if(R.i!==before)enter();else{
+if(R.left<=BEEP_LEAD&&!R.preBeep){R.preBeep=true;const nx=R.q[R.i+1];if(!nx){beep(1000,.6)}else if(nx.t==="hang"){beep(1320,.4)}else{beep(660,.3)}}
+else{const c=Math.floor(R.left-BEEP_LEAD)+1;if(c<=3&&c>=1&&R.lastBeep!==c){R.lastBeep=c;beep(880,.12);vib(60)}}
+paint()}}requestAnimationFrame(tick)}
+function finish(ok){if(!R||R.finished)return;R.finished=true;R.done=true;$("run").className="done";$("ph").textContent=ok?"완료":"중단됨";$("dg").textContent="✓";$("rg").style.strokeDashoffset=0;$("next").textContent="";if(!(ok&&R.preBeep))beep(1000,.6);R.preBeep=false;vib([200,100,200]);wake(false);
 const log=LS("hb_log",[]);const tot=R.q.filter(x=>x.t==="hang").length;const seq=HangLogic.isSequence(R.s);
 const hold=seq?`수행 ${R.s.steps.length}종`:(R.s.board==="bar"?"철봉 · "+EN(R.s.ex):(HOLDS[R.s.board]?.[R.s.hold]?.[0]||""));
 log.unshift({date:new Date().toISOString(),preset:R.s.name,grip:R.s.grip,kg:R.s.kg,hold,board:R.s.board,hand:R.s.hand,steps:seq?R.s.steps.length:1,done:R.hangs,total:tot,completed:ok&&R.hangs>=tot});SV("hb_log",log.slice(0,500));$("rp").style.display="none";$("rs").style.display="none";$("rx").textContent="닫기"}
