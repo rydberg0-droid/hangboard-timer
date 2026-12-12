@@ -181,6 +181,28 @@ input,select,textarea{background:rgba(255,255,255,.08);border-color:transparent;
 #holdside{margin:10px 0 14px}
 #holdside button{min-height:48px;font-size:14.5px;font-weight:700}
 .pickline{margin-top:4px}
+
+/* Muted dim theme */
+:root{--bg:#17181c;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.07);--line:rgba(255,255,255,.08);--tx:#ececf0;--mut:#9b9ba4;--ac:#b7c4b2;--grad:linear-gradient(180deg,#e8e8ec,#d7d7de)}
+body{background:radial-gradient(700px 420px at 50% -120px,rgba(255,255,255,.055),transparent 62%),#17181c}
+#hb h1{background:none;color:var(--tx);-webkit-background-clip:initial}
+.eyebrow{color:#8f9a8c}
+.card,.pane,details.more{box-shadow:none}
+nav{background:rgba(28,29,34,.92);box-shadow:0 14px 34px rgba(0,0,0,.32)}
+nav button.on{background:rgba(255,255,255,.08)}
+nav button.on i{border-color:#b7c4b2}
+#start,.go{background:var(--grad);color:#1b1c20;box-shadow:0 12px 28px rgba(0,0,0,.28)}
+.chips button.on,#hb .chips button.on{background:#dfe5dc;color:#1b1c20}
+#addstep{border-color:rgba(183,196,178,.45);color:#cbd6c7;background:rgba(183,196,178,.07)}
+.seq .it.on{outline-color:#93a58e}
+.hold.sel{border-color:#cbd6c7;background:rgba(183,196,178,.32);box-shadow:0 0 0 4px rgba(183,196,178,.18)}
+.hold .bdg{background:#dfe5dc;color:#1b1c20}
+.rest-grid button:active{background:#dfe5dc;color:#1b1c20}
+.tm.fin{border-color:#93a58e;box-shadow:0 0 0 1px #93a58e}
+#run{background:radial-gradient(640px 420px at 50% -80px,rgba(255,255,255,.05),transparent 62%),#141519}
+#run.prep{--pc:#d8c49a}#run.hang{--pc:#d99a8a}#run.rest{--pc:#9fc2a8}#run.setrest{--pc:#a9bccd}
+#run .ctl #rp{background:var(--grad);color:#1b1c20;box-shadow:none}
+#handhint{color:#b7c4b2}
 </style></head><body>
 <nav><button data-t="hb" class="on"><i></i>트레이닝</button><button data-t="tm"><i style="border-radius:50%"></i>타이머</button><button data-t="swp"><i style="border-radius:50%;border-style:dashed"></i>스톱워치</button><button data-t="log"><i style="border-radius:4px"></i>기록</button></nav>
 <main>
@@ -238,7 +260,7 @@ input,select,textarea{background:rgba(255,255,255,.08);border-color:transparent;
 <section id="swp"><h1>스톱워치</h1><div class="card"><div id="sw">00:00.0</div><div class="row" style="justify-content:center"><button class="btn" id="sws">시작</button><button class="btn" id="swl">랩</button><button class="btn" id="swr">리셋</button></div><ol id="laps"></ol></div></section>
 <section id="log"><h1>기록</h1><div class="card"><div class="row btns"><span style="flex:1" class="mut">최근 운동</span><button class="btn sm" id="lclr">전체 삭제</button></div><ul id="ll"></ul></div></section>
 </main>
-<div style="text-align:center;color:#55555c;font-size:11px;padding:8px 0 84px">v2026.12.12f</div><div id="toast"></div><div id="run"><div id="ph"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="rg" cx="50" cy="50" r="46" stroke-dasharray="289.03" stroke-dashoffset="0"/></svg><div id="dg"></div></div><div id="grip"></div><div id="info"></div><div id="next"></div><div id="tot"></div>
+<div style="text-align:center;color:#55555c;font-size:11px;padding:8px 0 84px">v2026.12.12g</div><div id="toast"></div><div id="run"><div id="ph"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="rg" cx="50" cy="50" r="46" stroke-dasharray="289.03" stroke-dashoffset="0"/></svg><div id="dg"></div></div><div id="grip"></div><div id="info"></div><div id="next"></div><div id="tot"></div>
 <div class="board" id="rb"></div>
 <div class="ctl"><button id="rp" type="button">일시정지</button><div class="subctl"><button id="rs" type="button">건너뛰기</button><button id="rr" type="button">다시</button><button id="rx" type="button">종료</button></div><div class="subctl minor"><button id="rm5" type="button">−5초</button><button id="ra5" type="button">+5초</button><button id="rboard" type="button" aria-expanded="true">보드 닫기</button></div></div>
 </div>
