@@ -203,6 +203,18 @@ nav button.on i{border-color:#b7c4b2}
 #run.prep{--pc:#d8c49a}#run.hang{--pc:#d99a8a}#run.rest{--pc:#9fc2a8}#run.setrest{--pc:#a9bccd}
 #run .ctl #rp{background:var(--grad);color:#1b1c20;box-shadow:none}
 #handhint{color:#b7c4b2}
+
+/* Weight set card */
+.wrow{display:flex;gap:10px;align-items:center;margin:10px 0}
+.wrow label{flex:1;display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px;font-weight:650}
+.wrow label input{flex:1;min-width:0}
+#wname{width:100%;font-size:16px;padding:13px 14px}
+#wrestchips{margin-top:12px}
+#wrestchips button{min-height:44px}
+#wrestbox{text-align:center;padding:14px 0 4px}
+#wresttime{font-size:64px;font-weight:720;letter-spacing:-.05em;font-variant-numeric:tabular-nums;line-height:1.05}
+#wlist li{display:flex;gap:8px;align-items:center}
+#wlist .del{margin-left:auto;border:0;background:transparent;color:var(--mut);font-size:16px;padding:6px}
 </style></head><body>
 <nav><button data-t="hb" class="on"><i></i>트레이닝</button><button data-t="tm"><i style="border-radius:50%"></i>타이머</button><button data-t="swp"><i style="border-radius:50%;border-style:dashed"></i>스톱워치</button><button data-t="log"><i style="border-radius:4px"></i>기록</button></nav>
 <main>
@@ -256,11 +268,19 @@ nav button.on i{border-color:#b7c4b2}
 </div></details>
 <button class="btn go" id="start" type="button">시작</button>
 </section>
-<section id="tm"><h1>타이머</h1><div class="card rest-card"><div class="rest-head"><h2>세트 휴식</h2><p class="mut">세트 끝나면 휴식 시간을 눌러요</p></div><div class="rest-grid"><button type="button" data-rest="1"><b>1</b>분</button><button type="button" data-rest="2"><b>2</b>분</button><button type="button" data-rest="3"><b>3</b>분</button><button type="button" data-rest="5"><b>5</b>분</button></div><div class="rest-foot"><span class="mut">오늘 세트</span><b id="setCnt">0세트</b><button class="btn sm" id="setRst">초기화</button></div><div class="mut" id="restMsg"></div></div><div class="card"><h2 style="margin:0 0 6px;font-size:17px">새 타이머</h2><div class="row" style="border:0"><input id="tn" placeholder="이름 (선택)" style="flex:1;min-width:0"><input type="number" id="tmm" value="3" min="0" aria-label="분">분<input type="number" id="tss" value="0" min="0" aria-label="초">초<button class="btn" id="tadd">추가</button></div></div><div id="tl"></div></section>
+<section id="tm"><h1>타이머</h1><div class="card rest-card"><div class="rest-head"><h2>웨이트 세트</h2><p class="mut">세트 끝나면 눌러요. 기록하고 휴식 타이머가 바로 시작돼요.</p></div>
+<div class="wrow"><input id="wname" placeholder="운동 이름 (예: 스쿼트)" style="flex:1;min-width:0"></div>
+<div class="wrow"><label>무게 <input type="number" id="wkg" min="0" step="2.5" placeholder="kg"></label><label>횟수 <input type="number" id="wreps" min="0" placeholder="회"></label></div>
+<div class="chips" id="wrestchips"><button type="button" data-wrest="60">휴식 1분</button><button type="button" data-wrest="90">1분 30초</button><button type="button" data-wrest="120">2분</button><button type="button" data-wrest="180">3분</button></div>
+<button type="button" id="wdone" class="btn go" style="margin-top:14px">세트 완료 · 휴식 시작</button>
+<div id="wrestbox" hidden><div id="wresttime">0:00</div><div class="wrow" style="justify-content:center"><button type="button" class="btn sm" id="wplus">+30초</button><button type="button" class="btn sm" id="wskip">휴식 끝내기</button></div></div>
+<div class="rest-foot"><span class="mut" id="wsummary">오늘 세트</span><b id="setCnt">0세트</b><button class="btn sm" id="setRst">초기화</button></div>
+<div class="mut" id="restMsg"></div><ul id="wlist"></ul></div>
+<div class="card"><h2 style="margin:0 0 6px;font-size:17px">새 타이머</h2><div class="row" style="border:0"><input id="tn" placeholder="이름 (선택)" style="flex:1;min-width:0"><input type="number" id="tmm" value="3" min="0" aria-label="분">분<input type="number" id="tss" value="0" min="0" aria-label="초">초<button class="btn" id="tadd">추가</button></div></div><div id="tl"></div></section>
 <section id="swp"><h1>스톱워치</h1><div class="card"><div id="sw">00:00.0</div><div class="row" style="justify-content:center"><button class="btn" id="sws">시작</button><button class="btn" id="swl">랩</button><button class="btn" id="swr">리셋</button></div><ol id="laps"></ol></div></section>
 <section id="log"><h1>기록</h1><div class="card"><div class="row btns"><span style="flex:1" class="mut">최근 운동</span><button class="btn sm" id="lclr">전체 삭제</button></div><ul id="ll"></ul></div></section>
 </main>
-<div style="text-align:center;color:#55555c;font-size:11px;padding:8px 0 84px">v2026.12.12j</div><div id="toast"></div><div id="run"><div id="ph"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="rg" cx="50" cy="50" r="46" stroke-dasharray="289.03" stroke-dashoffset="0"/></svg><div id="dg"></div></div><div id="grip"></div><div id="info"></div><div id="next"></div><div id="tot"></div>
+<div style="text-align:center;color:#55555c;font-size:11px;padding:8px 0 84px">v2026.12.12k</div><div id="toast"></div><div id="run"><div id="ph"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="rg" cx="50" cy="50" r="46" stroke-dasharray="289.03" stroke-dashoffset="0"/></svg><div id="dg"></div></div><div id="grip"></div><div id="info"></div><div id="next"></div><div id="tot"></div>
 <div class="board" id="rb"></div>
 <div class="ctl"><button id="rp" type="button">일시정지</button><div class="subctl"><button id="rs" type="button">건너뛰기</button><button id="rr" type="button">다시</button><button id="rx" type="button">종료</button></div><div class="subctl minor"><button id="rm5" type="button">−5초</button><button id="ra5" type="button">+5초</button><button id="rboard" type="button" aria-expanded="true">보드 닫기</button></div></div>
 </div>
@@ -509,7 +529,7 @@ const fmt2=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floo
 let _lastTimerSec="";setInterval(()=>{let ch=false;T.forEach(t=>{if(t.run){t.left=(t.end-Date.now())/1000;if(t.left<=0){t.left=0;t.run=false;t.fin=true;beep(990,.5);setTimeout(()=>beep(990,.5),600);vib([300,100,300])}ch=true}});if(ch){const sec=T.map(t=>Math.ceil(t.left)+(t.fin?"f":"")).join(",");if(sec!==_lastTimerSec){_lastTimerSec=sec;if($("tm").classList.contains("on"))rT();else SV("hb_timers",T)}}},250);
 let SETS=LS("hb_sets_today",{date:new Date().toDateString(),n:0});
 if(SETS.date!==new Date().toDateString()){SETS={date:new Date().toDateString(),n:0};SV("hb_sets_today",SETS);}
-function renderSets(){$("setCnt").textContent=SETS.n+"세트";}
+function renderSets(){}
 renderSets();
 document.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>{
   try{ensureAudio();}catch(e){}
@@ -536,5 +556,45 @@ const base=()=>location.href.split("#")[0];
 $("ashare").onclick=()=>share("행보드 타이머",base());
 $("pshare").onclick=()=>share("행보드 프리셋: "+S.name,base()+"#p="+b64e(JSON.stringify(deep(S))));
 function importHash(){const m=location.hash.match(/^#p=(.+)$/);if(!m)return;try{const p=JSON.parse(b64d(m[1]));const q=HangLogic.presetFromShare(p,DEF[0],OPTS());if(confirm(`공유된 프리셋 "${q.name}"을(를) 가져올까요?`)){P.push(q);cur=P.length-1;SV("hb_presets",P);SV("hb_cur",cur);S=deep(q);stepIdx=0;toast("프리셋을 가져왔어요")}}catch(e){toast("잘못된 공유 링크예요")}history.replaceState(null,"",base())}
+
+// Weight sets
+let WREST=LS("hb_wrest_sec",90);
+let WSETS=LS("hb_weight_today",{date:new Date().toDateString(),items:[]});
+if(WSETS.date!==new Date().toDateString()){WSETS={date:new Date().toDateString(),items:[]};SV("hb_weight_today",WSETS)}
+let wrestEnd=0,wrestTimer=null;
+function renderWeight(){
+  const items=WSETS.items||[];
+  $("setCnt").textContent=items.length+"세트";
+  const last=items[items.length-1];
+  $("wsummary").textContent=last?("오늘 · 마지막 "+last.name):"오늘 세트";
+  $("wlist").innerHTML=items.slice().reverse().map((it,ri)=>{const i=items.length-1-ri;return `<li><span>${i+1}세트 · ${esc(it.name)}${it.kg?" · "+it.kg+"kg":""}${it.reps?" × "+it.reps+"회":""}</span><button type="button" class="del" data-wdel="${i}" aria-label="삭제">✕</button></li>`}).join("");
+  $("wlist").querySelectorAll("[data-wdel]").forEach(b=>b.onclick=()=>{WSETS.items.splice(+b.dataset.wdel,1);SV("hb_weight_today",WSETS);renderWeight()});
+  document.querySelectorAll("#wrestchips button").forEach(b=>b.classList.toggle("on",+b.dataset.wrest===WREST));
+}
+function wrestTick(){
+  const left=Math.max(0,(wrestEnd-Date.now())/1000);
+  $("wresttime").textContent=fmt2(left);
+  if(left<=0){clearInterval(wrestTimer);wrestTimer=null;$("wrestbox").hidden=true;$("restMsg").textContent="휴식 끝. 다음 세트 가요.";beep(990,.5);setTimeout(()=>beep(990,.5),650);vib([300,100,300])}
+}
+document.querySelectorAll("#wrestchips button").forEach(b=>b.onclick=()=>{WREST=+b.dataset.wrest;SV("hb_wrest_sec",WREST);renderWeight()});
+$("wdone").onclick=()=>{
+  ensureAudio();
+  const name=($("wname").value||"").trim()||"운동";
+  const kg=parseFloat($("wkg").value)||0, reps=parseInt($("wreps").value)||0;
+  WSETS.items.push({name,kg,reps,at:Date.now()});SV("hb_weight_today",WSETS);
+  SV("hb_weight_last",{name,kg,reps});
+  beep(600,.05);
+  wrestEnd=Date.now()+WREST*1000;
+  $("wrestbox").hidden=false;
+  $("restMsg").textContent=name+" "+WSETS.items.length+"세트 기록 · 휴식 "+fmt2(WREST);
+  if(wrestTimer)clearInterval(wrestTimer);
+  wrestTick();wrestTimer=setInterval(wrestTick,250);
+  renderWeight();
+};
+$("wplus").onclick=()=>{wrestEnd+=30000;wrestTick()};
+$("wskip").onclick=()=>{wrestEnd=Date.now();wrestTick()};
+$("setRst").onclick=()=>{if(confirm("오늘 웨이트 기록을 지울까요?")){WSETS={date:new Date().toDateString(),items:[]};SV("hb_weight_today",WSETS);renderWeight()}};
+(function(){const last=LS("hb_weight_last",null);if(last){$("wname").value=last.name||"";if(last.kg)$("wkg").value=last.kg;if(last.reps)$("wreps").value=last.reps}renderWeight()})();
+
 fill();rT();importHash();window.addEventListener("hashchange",()=>{importHash();fill()});
 </script></body></html>
