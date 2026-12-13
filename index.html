@@ -228,7 +228,7 @@ select{background:#26272e;color:#f4f4f7}
 <nav><button data-t="hb" class="on"><i></i>트레이닝</button><button data-t="tm"><i style="border-radius:50%"></i>타이머</button><button data-t="swp"><i style="border-radius:50%;border-style:dashed"></i>스톱워치</button><button data-t="log"><i style="border-radius:4px"></i>기록</button></nav>
 <main>
 <section id="hb" class="on">
-<header class="topbar"><div><p class="eyebrow">오늘 훈련 · v2026.12.13a</p><h1>행보드</h1></div><button class="btn sm" id="ashare" type="button">공유</button></header>
+<header class="topbar"><div><p class="eyebrow">오늘 훈련 · v2026.12.14a</p><h1>행보드</h1></div><button class="btn sm" id="ashare" type="button">공유</button></header>
 <div class="card preset-card"><div class="row" style="border:0;padding:0"><label style="font-weight:720">프리셋</label><select id="psel"></select></div>
 <div class="row btns" style="padding:10px 0 0"><button class="btn sm" id="psave" type="button">저장</button><button class="btn sm" id="pnew" type="button">새로 저장</button><button class="btn sm" id="pdel" type="button">삭제</button><button class="btn sm" id="pshare" type="button">공유</button></div></div>
 <section class="pane">
@@ -289,7 +289,7 @@ select{background:#26272e;color:#f4f4f7}
 <section id="swp"><h1>스톱워치</h1><div class="card"><div id="sw">00:00.0</div><div class="row" style="justify-content:center"><button class="btn" id="sws">시작</button><button class="btn" id="swl">랩</button><button class="btn" id="swr">리셋</button></div><ol id="laps"></ol></div></section>
 <section id="log"><h1>기록</h1><div class="card"><div class="row btns"><span style="flex:1" class="mut">최근 운동</span><button class="btn sm" id="lclr">전체 삭제</button></div><ul id="ll"></ul></div></section>
 </main>
-<div style="text-align:center;color:#55555c;font-size:11px;padding:8px 0 84px">v2026.12.13a</div><div id="toast"></div><div id="run"><div id="ph"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="rg" cx="50" cy="50" r="46" stroke-dasharray="289.03" stroke-dashoffset="0"/></svg><div id="dg"></div></div><div id="grip"></div><div id="info"></div><div id="next"></div><div id="tot"></div>
+<div style="text-align:center;color:#55555c;font-size:11px;padding:8px 0 84px">v2026.12.14a</div><div id="toast"></div><div id="run"><div id="ph"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="rg" cx="50" cy="50" r="46" stroke-dasharray="289.03" stroke-dashoffset="0"/></svg><div id="dg"></div></div><div id="grip"></div><div id="info"></div><div id="next"></div><div id="tot"></div>
 <div class="board" id="rb"></div>
 <div class="ctl"><button id="rp" type="button">일시정지</button><div class="subctl"><button id="rs" type="button">건너뛰기</button><button id="rr" type="button">다시</button><button id="rx" type="button">종료</button></div><div class="subctl minor"><button id="rm5" type="button">−5초</button><button id="ra5" type="button">+5초</button><button id="rboard" type="button" aria-expanded="true">보드 닫기</button></div></div>
 </div>
@@ -529,8 +529,8 @@ $("rs").onclick=()=>{if(!R||R.done)return;HangLogic.advanceRun(R,performance.now
 $("rr").onclick=()=>{if(!R)return;const preset=R.s,stopped=!!R.done;R=HangLogic.createRun(preset,performance.now(),OPTS());R.lastBeep=null;$("rp").style.display=$("rs").style.display="";$("rp").textContent="일시정지";$("rx").textContent="종료";$("run").style.display="flex";enter();if(stopped)tick()};
 $("rboard").onclick=()=>{const open=$("rb").hasAttribute("hidden");if(open)$("rb").removeAttribute("hidden");else $("rb").setAttribute("hidden","");$("rboard").setAttribute("aria-expanded",open?"true":"false");$("rboard").textContent=open?"보드 닫기":"보드"};
 $("rx").onclick=()=>{if(R&&!R.done)finish(false);$("run").style.display="none";R=null;$("rp").style.display=$("rs").style.display="";$("rx").textContent="종료";$("rp").textContent="일시정지"};
-function renderLog(){const log=LS("hb_log",[]);$("ll").innerHTML=log.length?log.map(l=>{const hand=l.hand&&HangLogic.HAND_LABEL[l.hand]?HangLogic.HAND_LABEL[l.hand]+" · ":"";return `<li>${new Date(l.date).toLocaleString("ko-KR")} · <b>${esc(l.preset)}</b> · ${hand}${GN(l.grip)}${l.kg?" +"+l.kg+"kg":""} · ${esc(l.hold)} · ${l.done}/${l.total} 행 <span class="${l.completed?"ok":"no"}">${l.completed?"완료":"중단"}</span></li>`}).join(""):"<li class=mut>기록 없음</li>"}
-$("lclr").onclick=()=>{if(confirm("기록 전체 삭제?")){SV("hb_log",[]);renderLog()}};
+function renderLog(){const log=LS("hb_log",[]);const wdays=[];try{if((WSETS.items||[]).length)wdays.push({date:WSETS.date,items:WSETS.items});(WLOG||[]).forEach(d=>wdays.push(d))}catch(e){}const whtml=wdays.map(d=>`<li>${new Date(d.date).toLocaleDateString("ko-KR")} · <b>웨이트</b> · ${d.items.map(it=>esc(it.name)+(it.kg?" "+it.kg+"kg":"")+(it.reps?" × "+it.reps:"")).join(" · ")}</li>`).join("");$("ll").innerHTML=(log.length||whtml)?(whtml+log.map(l=>{const hand=l.hand&&HangLogic.HAND_LABEL[l.hand]?HangLogic.HAND_LABEL[l.hand]+" · ":"";return `<li>${new Date(l.date).toLocaleString("ko-KR")} · <b>${esc(l.preset)}</b> · ${hand}${GN(l.grip)}${l.kg?" +"+l.kg+"kg":""} · ${esc(l.hold)} · ${l.done}/${l.total} 행 <span class="${l.completed?"ok":"no"}">${l.completed?"완료":"중단"}</span></li>`}).join("")):"<li class=mut>기록 없음</li>"}
+$("lclr").onclick=()=>{if(confirm("기록 전체 삭제?")){SV("hb_log",[]);SV("hb_weight_log",[]);try{WLOG=[]}catch(e){}renderLog()}};
 let T=LS("hb_timers",[]);T.forEach(t=>{if(t.run){t.left=Math.max(0,(t.end-Date.now())/1000)}});
 $("tadd").onclick=()=>{const d=(+$("tmm").value)*60+(+$("tss").value);if(d<=0)return;T.push({n:$("tn").value||"타이머 "+(T.length+1),d,left:d,run:false});$("tn").value="";rT()};
 function rT(){SV("hb_timers",T);$("tl").innerHTML=T.length?T.map((t,i)=>`<div class="tm${t.fin?" fin":""}"><div style="flex:1"><div class=mut>${esc(t.n)}</div><div class="t">${fmt2(t.left)}</div></div><button class="btn" data-a="go" data-i="${i}">${t.run?"Ⅱ":"▶"}</button><button class="btn" data-a="rs" data-i="${i}">↺</button><button class="btn" data-a="del" data-i="${i}">✕</button></div>`).join(""):'<p class="mut" style="text-align:center;padding:18px 0">아직 타이머가 없어요. 위에서 세트 휴식을 누르거나 새 타이머를 추가하세요.</p>';
@@ -570,7 +570,8 @@ function importHash(){const m=location.hash.match(/^#p=(.+)$/);if(!m)return;try{
 // Weight sets
 let WREST=LS("hb_wrest_sec",90);
 let WSETS=LS("hb_weight_today",{date:new Date().toDateString(),items:[]});
-if(WSETS.date!==new Date().toDateString()){WSETS={date:new Date().toDateString(),items:[]};SV("hb_weight_today",WSETS)}
+let WLOG=LS("hb_weight_log",[]);
+if(WSETS.date!==new Date().toDateString()){if((WSETS.items||[]).length){WLOG.unshift({date:WSETS.date,items:WSETS.items});SV("hb_weight_log",WLOG.slice(0,365))}WSETS={date:new Date().toDateString(),items:[]};SV("hb_weight_today",WSETS)}
 let wrestEnd=0,wrestTimer=null;
 function renderWeight(){
   const items=WSETS.items||[];
