@@ -218,11 +218,17 @@ nav button.on i{border-color:#b7c4b2}
 
 .preset-card{padding:14px 16px;margin:14px 0}
 .preset-card select{flex:1;max-width:none}
+
+/* QA fixes: opaque start button, preset contrast */
+#start{background:#e9e9ee;color:#1b1c20;opacity:1;z-index:15;box-shadow:0 14px 32px rgba(0,0,0,.45)}
+main{padding-bottom:calc(190px + var(--sb))}
+.preset-card select,#psel{background:#26272e;color:#f4f4f7;border:1px solid rgba(255,255,255,.16)}
+select{background:#26272e;color:#f4f4f7}
 </style></head><body>
 <nav><button data-t="hb" class="on"><i></i>트레이닝</button><button data-t="tm"><i style="border-radius:50%"></i>타이머</button><button data-t="swp"><i style="border-radius:50%;border-style:dashed"></i>스톱워치</button><button data-t="log"><i style="border-radius:4px"></i>기록</button></nav>
 <main>
 <section id="hb" class="on">
-<header class="topbar"><div><p class="eyebrow">오늘 훈련</p><h1>행보드</h1></div><button class="btn sm" id="ashare" type="button">공유</button></header>
+<header class="topbar"><div><p class="eyebrow">오늘 훈련 · v2026.12.13a</p><h1>행보드</h1></div><button class="btn sm" id="ashare" type="button">공유</button></header>
 <div class="card preset-card"><div class="row" style="border:0;padding:0"><label style="font-weight:720">프리셋</label><select id="psel"></select></div>
 <div class="row btns" style="padding:10px 0 0"><button class="btn sm" id="psave" type="button">저장</button><button class="btn sm" id="pnew" type="button">새로 저장</button><button class="btn sm" id="pdel" type="button">삭제</button><button class="btn sm" id="pshare" type="button">공유</button></div></div>
 <section class="pane">
@@ -283,7 +289,7 @@ nav button.on i{border-color:#b7c4b2}
 <section id="swp"><h1>스톱워치</h1><div class="card"><div id="sw">00:00.0</div><div class="row" style="justify-content:center"><button class="btn" id="sws">시작</button><button class="btn" id="swl">랩</button><button class="btn" id="swr">리셋</button></div><ol id="laps"></ol></div></section>
 <section id="log"><h1>기록</h1><div class="card"><div class="row btns"><span style="flex:1" class="mut">최근 운동</span><button class="btn sm" id="lclr">전체 삭제</button></div><ul id="ll"></ul></div></section>
 </main>
-<div style="text-align:center;color:#55555c;font-size:11px;padding:8px 0 84px">v2026.12.12m</div><div id="toast"></div><div id="run"><div id="ph"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="rg" cx="50" cy="50" r="46" stroke-dasharray="289.03" stroke-dashoffset="0"/></svg><div id="dg"></div></div><div id="grip"></div><div id="info"></div><div id="next"></div><div id="tot"></div>
+<div style="text-align:center;color:#55555c;font-size:11px;padding:8px 0 84px">v2026.12.13a</div><div id="toast"></div><div id="run"><div id="ph"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="rg" cx="50" cy="50" r="46" stroke-dasharray="289.03" stroke-dashoffset="0"/></svg><div id="dg"></div></div><div id="grip"></div><div id="info"></div><div id="next"></div><div id="tot"></div>
 <div class="board" id="rb"></div>
 <div class="ctl"><button id="rp" type="button">일시정지</button><div class="subctl"><button id="rs" type="button">건너뛰기</button><button id="rr" type="button">다시</button><button id="rx" type="button">종료</button></div><div class="subctl minor"><button id="rm5" type="button">−5초</button><button id="ra5" type="button">+5초</button><button id="rboard" type="button" aria-expanded="true">보드 닫기</button></div></div>
 </div>
